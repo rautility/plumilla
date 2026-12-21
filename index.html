@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinta</title>
+<meta name="claude:search" content="Tinta is a Markdown reader and editor. Open or drop a .md file, write with a live preview, and read it as a typeset page with an outline, tables, code, math and diagrams. Ink blue on cool paper, with a night theme. Also a Markdown notepad, viewer or previewer that installs as a desktop app and asks for no access to the computer.">
+<meta name="description" content="A free, open-source Markdown reader and editor. Write with a live preview, read a typeset page with math, tables and diagrams. No account, no server: your documents stay on your device.">
+<link rel="canonical" href="https://rautility.github.io/tinta/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tinta: a quiet place to read and write Markdown">
+<meta property="og:description" content="Free and open source. No account, no server: your documents stay on your device.">
+<meta property="og:url" content="https://rautility.github.io/tinta/">
+<meta property="og:image" content="https://rautility.github.io/tinta/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT" crossorigin="anonymous">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="app" class="app" data-view="split" data-sidebar="open">
+
+  <claude-header class="bar" id="bar">
+    <div class="bar-inner">
+      <div class="bar-group bar-doc">
+        <button type="button" class="icon-btn" id="btn-sidebar" aria-label="Show or hide documents and outline" title="Documents and outline">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M9 4.5v15"/></svg>
+        </button>
+        <span class="brand" aria-hidden="true">
+          <svg viewBox="0 0 24 24" class="brand-mark"><path class="drop" d="M12 2.2c3 3.9 5.6 6.6 5.6 9.9a5.6 5.6 0 0 1-11.2 0c0-3.3 2.6-6 5.6-9.9z"/><path class="hash" d="M10.9 10.2l-.5 5.2M13.6 10.2l-.5 5.2M9.4 11.9h5.3M9.2 14h5.3"/></svg>
+          <span class="brand-word">Tinta</span>
+          <span class="brand-slash">/</span>
+        </span>
+        <input class="doc-title" id="doc-title" type="text" aria-label="Document name" autocomplete="off" spellcheck="false">
+        <span class="dirty-dot" id="dirty-dot" title="Edited since the last save" hidden></span>
+      </div>
+
+      <div class="seg" id="view-seg" role="group" aria-label="View">
+        <button type="button" data-view="write" aria-pressed="false">Write</button>
+        <button type="button" data-view="split" aria-pressed="true">Split</button>
+        <button type="button" data-view="read" aria-pressed="false">Read</button>
+      </div>
+
+      <div class="bar-group bar-actions">
+        <button type="button" class="btn ghost" id="btn-open">Open</button>
+        <button type="button" class="btn solid" id="btn-save">Copy</button>
+        <button type="button" class="icon-btn" id="btn-more" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" title="More actions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.3" class="fill"/><circle cx="12" cy="12" r="1.3" class="fill"/><circle cx="18.5" cy="12" r="1.3" class="fill"/></svg>
+        </button>
+      </div>
+    </div>
+  </claude-header>
+
+  <div class="work">
+    <aside class="sidebar" id="sidebar" aria-label="Documents and outline">
+      <section class="side-sec side-docs">
+        <header class="side-head">
+          <h2>Documents</h2>
+          <button type="button" class="icon-btn small" id="btn-new" aria-label="New document" title="New document">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>
+          </button>
+        </header>
+        <ul id="doc-list" class="doc-list"></ul>
+      </section>
+      <section class="side-sec side-outline">
+        <header class="side-head"><h2>Outline</h2></header>
+        <nav id="outline" class="outline" aria-label="Outline"></nav>
+      </section>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <main class="panes">
+      <section class="pane" id="pane-write" aria-label="Markdown source">
+        <div class="formatbar" role="toolbar" aria-label="Formatting">
+          <button type="button" data-cmd="heading" title="Heading: press again for a smaller one" aria-label="Heading"><b class="glyph">H</b></button>
+          <button type="button" data-cmd="bold" title="Bold" aria-label="Bold"><b class="glyph">B</b></button>
+          <button type="button" data-cmd="italic" title="Italic" aria-label="Italic"><i class="glyph serif">I</i></button>
+          <button type="button" data-cmd="link" title="Link" aria-label="Link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 13.5a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M13.5 10.5a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/></svg>
+          </button>
+          <span class="format-gap" aria-hidden="true"></span>
+          <button type="button" data-cmd="list" title="Bulleted list" aria-label="Bulleted list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><circle cx="4.8" cy="6.5" r="1.1" class="fill"/><circle cx="4.8" cy="12" r="1.1" class="fill"/><circle cx="4.8" cy="17.5" r="1.1" class="fill"/></svg>
+          </button>
+          <button type="button" data-cmd="task" title="Task list" aria-label="Task list">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="6.5" height="6.5" rx="1.6"/><path d="M5.2 7.8l1.2 1.2 2-2.2"/><rect x="3.5" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M13.5 7.8h7.5M13.5 16.8h7.5"/></svg>
+          </button>
+          <button type="button" data-cmd="quote" title="Quote" aria-label="Quote">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13" class="thick"/><path d="M10 8h10M10 12h10M10 16h6"/></svg>
+          </button>
+          <button type="button" data-cmd="code" title="Code" aria-label="Code">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5"/></svg>
+          </button>
+        </div>
+        <div id="editor" class="editor"></div>
+      </section>
+
+      <section class="pane" id="pane-read" aria-label="Finished page">
+        <div class="progress" aria-hidden="true"><i id="progress-ink"></i></div>
+        <article id="preview" class="prose"></article>
+      </section>
+    </main>
+  </div>
+
+  <footer class="status">
+    <span id="stat-words">&nbsp;</span>
+    <span id="stat-save"></span>
+    <button type="button" class="link-btn" id="btn-install" hidden></button>
+    <a class="status-credit" href="https://www.raulvecchione.com/" target="_blank" rel="noopener">Made by Raul Vecchione</a>
+  </footer>
+</div>
+
+<div id="drop" class="drop" hidden><p>Drop to open</p></div>
+<div id="menu" class="menu" role="menu" hidden></div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden>
+  <span id="toast-msg"></span>
+  <button type="button" class="link-btn" id="toast-act" hidden></button>
+</div>
+
+<input type="file" id="file-input" accept=".md,.markdown,.mdown,.mkd,.mdx,.txt,text/markdown,text/plain" multiple hidden>
+
+<dialog id="about" class="sheet about" aria-labelledby="about-title">
+  <svg viewBox="0 0 24 24" class="brand-mark big" aria-hidden="true"><path class="drop" d="M12 2.2c3 3.9 5.6 6.6 5.6 9.9a5.6 5.6 0 0 1-11.2 0c0-3.3 2.6-6 5.6-9.9z"/><path class="hash" d="M10.9 10.2l-.5 5.2M13.6 10.2l-.5 5.2M9.4 11.9h5.3M9.2 14h5.3"/></svg>
+  <h2 id="about-title">Tinta</h2>
+  <p class="about-tag">A quiet place to read and write Markdown.</p>
+  <dl class="keys" id="about-keys"></dl>
+  <p class="about-fine">Your documents stay on this device. Tinta is free, open source, and built with CodeMirror, marked, DOMPurify, highlight.js, KaTeX and Mermaid.</p>
+  <p class="about-credit">Made by <a href="https://www.raulvecchione.com/" target="_blank" rel="noopener">Raul Vecchione</a> with Claude. <a href="https://github.com/rautility/tinta" target="_blank" rel="noopener">See the code</a>.</p>
+  <button type="button" class="btn solid" id="about-close">Done</button>
+</dialog>
+
+<script type="text/markdown" id="welcome-doc"># Welcome to Tinta
+
+Tinta is a quiet place to read and write Markdown. This page is a real document, so change anything you like.
+
+## Three ways to look at a page
+
+| View | What you see | As an app |
+| :--- | :--- | :---: |
+| Write | The Markdown source, with its syntax dimmed | ⌘1 |
+| Split | Source and finished page, scrolling together | ⌘2 |
+| Read | Only the finished page | ⌘3 |
+
+Press **⌘E** anywhere to flip between writing and reading.
+
+## Open something of your own
+
+- [x] Read this page
+- [ ] Drop a `.md` file anywhere on the window, or choose **Open**
+- [ ] Tick a box here and watch the source change with it
+
+> *Tinta* is the Spanish and Portuguese word for ink.
+
+## What a page understands
+
+Tables, task lists and fenced code all work as they do on GitHub.
+
+```js
+// Reading time, the way the status bar counts it
+const minutes = (words) => Math.max(1, Math.round(words / 230));
+```
+
+Math is typeset between dollar signs, inline like $e^{i\pi} + 1 = 0$ or on its own line:
+
+$$
+\int_0^1 x^2 \, dx = \frac{1}{3}
+$$
+
+And a fenced block marked `mermaid` becomes a diagram:
+
+```mermaid
+flowchart LR
+  A[Draft] --> B{Reads well?}
+  B -- Not yet --> A
+  B -- Yes --> C[Share it]
+```
+
+## Where your words live
+
+On this device. There is no account and no server, and nothing you write is sent anywhere.
+
+Documents are kept in this browser. In Chrome and Edge, **Save** writes back to the file you opened. In other browsers, **Download** gives you a copy.
+
+* * *
+
+The outline on the left follows your headings. Start a new document with the **+** beside *Documents*.
+
+Tinta is free and [open source](https://github.com/rautility/tinta), made by [Raul Vecchione](https://www.raulvecchione.com/).
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js" integrity="sha384-ZYmwuq4n2gOcNxMSiJ6jyTj+BbIrilr7p6dlq6q5nmSWKmsH9UU4K1qqjycMkfmR" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/markdown/markdown.min.js" integrity="sha384-nPWqI+4+e+SwcpI6LVYBpaQd+zIZIQgC6lN7Gep8MJQr5DdmMGtWV8qJQgcyODcF" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/mode/overlay.min.js" integrity="sha384-g9ZAntHz8wq4eO03zXothSSZmCViVkPXhen5AaLIH4KaZVkjce0ME/TXTpRgsyDh" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/gfm/gfm.min.js" integrity="sha384-owcyd1tfdpiSNWJdvXDH+GRNcgrtWravOMajtO0Gejjw8s+TUJA0I8obL3l3kYbu" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/continuelist.min.js" integrity="sha384-ew54Ry5+wy74QeO2dHPrrhU+KDKvd1D6yOI2/K31tuA7IuzhvUpPqDNbqSR1UEWM" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/display/placeholder.min.js" integrity="sha384-l05Wp1XtebCkGEIvEqqocN2o/YCyo0osxmJkB2k1cKkA29Au//d29LAph5kRro5I" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js" integrity="sha384-DOUwTXbuiiQxlONuue5N42674XXDfjIJ/LTPtJMZ2ZV1Ir4NRQ3OnM/yM505YQAc" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha384-F/bZzf7p3Joyp5psL90p/p89AZJsndkSoGwRpXcZhleCWhd8SnRuoYo4d0yirjJp" crossorigin="anonymous"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

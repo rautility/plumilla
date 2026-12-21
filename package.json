@@ -1,0 +1,15 @@
+{
+  "name": "tinta",
+  "private": true,
+  "description": "A quiet place to read and write Markdown.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "test": "node test/check.mjs",
+    "draw": "node test/draw.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "24"
+  }
+}
