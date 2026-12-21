@@ -1,4 +1,4 @@
-/* Tinta: a Markdown reader and editor. Plain ES module, no build step.
+/* Plumilla: a Markdown reader and editor. Plain ES module, no build step.
    The same files run as a website and as a Claude artifact.
    Sections: state · editor · formatting · rendering · outline · documents · taking text out ·
    files on disk (Chrome and Edge) · the website · desktop app (from Claude) · interface. */
@@ -13,7 +13,7 @@ const MOD = isMac ? "⌘" : "Ctrl+";
 const SHIFT = isMac ? "⇧" : "Shift+";
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const STORE_KEY = "tinta.v1";
+const STORE_KEY = "plumilla.v1";
 const MD_EXT = /\.(md|markdown|mdown|mkd|mdx|txt)$/i;
 // Loaded only when a document needs them. The hash makes the browser refuse a file that was altered.
 const KATEX_JS = ["https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js", "sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"];
@@ -113,7 +113,7 @@ function createEditor(host, onChange) {
   if (window.CodeMirror) {
     const cm = window.CodeMirror(host, {
       mode: { name: "gfm", highlightFormatting: true },
-      theme: "tinta",
+      theme: "plumilla",
       lineWrapping: true,
       tabSize: 2,
       indentUnit: 2,
@@ -432,7 +432,7 @@ function fixImages(pv) {
   for (const img of $$("img", pv)) {
     const src = img.getAttribute("src") || "";
     if (/^data:image\//i.test(src)) continue;
-    if (!/^https?:/i.test(src)) missingImage(img, "This picture is a separate file. Tinta sees only the file you open.");
+    if (!/^https?:/i.test(src)) missingImage(img, "This picture is a separate file. Plumilla sees only the file you open.");
     else if (!standalone) missingImage(img, "This picture is on the web, and pages inside Claude can't load it.", src);
     else {
       img.referrerPolicy = "no-referrer";
@@ -532,7 +532,7 @@ async function renderDiagrams(pv) {
     });
   }
   for (const j of jobs) {
-    const id = "tinta-diagram-" + ++diagramSeq;
+    const id = "plumilla-diagram-" + ++diagramSeq;
     try {
       const { svg } = await window.mermaid.render(id, j.src);
       diagramCache.set(j.key, svg);
@@ -689,7 +689,7 @@ function drawDocs() {
 
 function readable(f) {
   if (f.size > 4e6) toast(`${f.name} is over 4 MB, too large to keep in this browser.`);
-  else if (!MD_EXT.test(f.name) && f.type && !f.type.startsWith("text/")) toast(`${f.name} isn't a text file, so Tinta can't open it.`);
+  else if (!MD_EXT.test(f.name) && f.type && !f.type.startsWith("text/")) toast(`${f.name} isn't a text file, so Plumilla can't open it.`);
   else return true;
   return false;
 }
@@ -784,7 +784,7 @@ const handles = new Map();
 // File handles can't go in localStorage, so they sit in a small database: document id → handle.
 function handleStore(mode, act) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open("tinta", 1);
+    const open = indexedDB.open("plumilla", 1);
     open.onupgradeneeded = () => open.result.createObjectStore("handles");
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
@@ -864,7 +864,7 @@ function reason(e) {
   }[e?.name] || String(e?.message || e);
 }
 
-// Pick up changes made to the file outside Tinta, unless there are unsaved edits here.
+// Pick up changes made to the file outside Plumilla, unless there are unsaved edits here.
 async function refreshFromDisk(d) {
   if (isDirty(d)) return;
   try {
@@ -921,9 +921,9 @@ async function saveToDisk(d, { as = false, replace = false } = {}) {
 let installPrompt = null;
 
 function setupWebsite() {
-  document.title = "Tinta: a quiet Markdown reader and editor";
+  document.title = "Plumilla: a quiet Markdown reader and editor";
 
-  // Tinta opens other people's files. The sanitizer is the first lock; this is the second:
+  // Plumilla opens other people's files. The sanitizer is the first lock; this is the second:
   // whatever slips through still can't run a script or send anything out.
   const policy = document.createElement("meta");
   policy.httpEquiv = "Content-Security-Policy";
@@ -958,7 +958,7 @@ function setupWebsite() {
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installPrompt = e; caps.install = "available"; refreshChrome(); });
   addEventListener("appinstalled", () => { installPrompt = null; caps.install = "unavailable"; refreshChrome(); });
 
-  // Double-clicking a Markdown file opens it here, once Tinta is installed and chosen for such files.
+  // Double-clicking a Markdown file opens it here, once Plumilla is installed and chosen for such files.
   if (canPick) window.launchQueue?.setConsumer(async ({ files }) => { for (const handle of files) await openHandle(handle); });
 
   if (isSecureContext && navigator.serviceWorker) {
@@ -966,7 +966,7 @@ function setupWebsite() {
       // The first visit loads its libraries before the worker is there to keep them: name them now.
       const keep = () => worker.active?.postMessage({ keep: performance.getEntriesByType("resource").map((r) => r.name) });
       if (document.readyState === "complete") keep(); else addEventListener("load", keep);
-    }).catch(() => { /* Tinta still works, just not offline */ });
+    }).catch(() => { /* Plumilla still works, just not offline */ });
   }
 }
 
@@ -1083,9 +1083,9 @@ async function installApp() {
   try {
     const result = caps.install === "installed" && install.open ? await install.open() : await install.request();
     if (result === "installed") caps.install = "installed";
-    if (result === "failed" || result === "unavailable") toast("The app couldn't be installed from here. Open Tinta in the Claude desktop app and try again.");
+    if (result === "failed" || result === "unavailable") toast("The app couldn't be installed from here. Open Plumilla in the Claude desktop app and try again.");
   } catch {
-    toast("The app couldn't be installed from here. Open Tinta in the Claude desktop app and try again.");
+    toast("The app couldn't be installed from here. Open Plumilla in the Claude desktop app and try again.");
   }
   refreshChrome();
 }
@@ -1129,7 +1129,7 @@ function toggleSidebar() {
 }
 
 function applyTheme() {
-  if (state.theme === "auto") delete root.dataset.tinta; else root.dataset.tinta = state.theme;
+  if (state.theme === "auto") delete root.dataset.plumilla; else root.dataset.plumilla = state.theme;
 }
 
 function setTheme(theme) {
@@ -1236,7 +1236,7 @@ function openMenu() {
   rule();
 
   if (!caps.inApp && caps.install !== "unavailable") item(caps.install === "installed" ? "Open the app" : "Install as an app", "install");
-  item("About Tinta", "about");
+  item("About Plumilla", "about");
 
   menu.replaceChildren(...rows);
   menu.hidden = false;
@@ -1418,7 +1418,7 @@ function start(carried = {}) {
   loadState();
   if (!state.docs.length) {
     const { text } = normalize($("#welcome-doc").textContent.trim() + "\n");
-    state.activeId = newDoc({ name: "Welcome to Tinta", text, auto: true }).id;
+    state.activeId = newDoc({ name: "Welcome to Plumilla", text, auto: true }).id;
   }
   if (!active()) state.activeId = state.docs[0].id;
 

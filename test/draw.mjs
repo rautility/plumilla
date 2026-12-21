@@ -37,7 +37,7 @@ await card.setContent(`<link rel="stylesheet" href="https://fonts.googleapis.com
   svg{height:84px;margin-left:-6px}h1{font-size:104px;line-height:1;font-stretch:80%;font-weight:750;letter-spacing:-.03em;margin:14px 0 18px}
   p{font-size:31px;line-height:1.25;margin:0;width:390px}small{position:absolute;left:64px;bottom:56px;font-size:23px;line-height:1.3}
   main{position:absolute;left:64px;top:74px}img{position:absolute;left:500px;top:74px;width:980px;border-radius:14px;box-shadow:0 24px 70px rgba(8,12,50,.5)}</style>
-  <main>${mark("#fff", "#2238d8")}<h1>Tinta</h1><p>A quiet place to read and write Markdown</p></main>
+  <main>${mark("#fff", "#2238d8")}<h1>Plumilla</h1><p>A quiet place to read and write Markdown</p></main>
   <small>Free and open source<br>Made by Raul Vecchione</small><img src="data:image/png;base64,${app}">`, { waitUntil: "load" });
 await card.evaluate(() => document.fonts.ready);
 await card.screenshot({ path: "og.png" });

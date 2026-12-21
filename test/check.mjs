@@ -1,4 +1,4 @@
-// Every promise Tinta makes, checked in a real Chrome. npm install, then: npm test
+// Every promise Plumilla makes, checked in a real Chrome. npm install, then: npm test
 // Files on disk are real file handles, from the browser's private file system instead of the picker.
 import http from "node:http";
 import { mkdtemp, readFile, readdir } from "node:fs/promises";
@@ -130,14 +130,14 @@ const groups = {
 
   async "other browsers download"(context) {
     const page = await open(context, { before: () => { delete window.showOpenFilePicker; } });
-    const dir = await mkdtemp(path.join(tmpdir(), "tinta-"));
+    const dir = await mkdtemp(path.join(tmpdir(), "plumilla-"));
     const cdp = await page.createCDPSession();
     await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir, browserContextId: context.id });
     check("the button says Download", (await page.$eval("#btn-save", (e) => e.textContent)) === "Download");
     await page.click("#btn-save");
     await wait(1200);
     const files = await readdir(dir);
-    check("and it downloads the Markdown", files.length === 1 && (await readFile(path.join(dir, files[0]), "utf8")).startsWith("# Welcome to Tinta"), files.join());
+    check("and it downloads the Markdown", files.length === 1 && (await readFile(path.join(dir, files[0]), "utf8")).startsWith("# Welcome to Plumilla"), files.join());
   },
 
   async "two tabs"(context) {
@@ -163,7 +163,7 @@ const groups = {
     const page = await open(context);
     await page.waitForSelector(".diagram svg", { timeout: 20000 });
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForFunction(async () => (await (await caches.open("tinta-1")).keys()).filter((r) => /mermaid|katex|codemirror|purify|marked/.test(r.url)).length >= 12, { timeout: 20000, polling: 300 });
+    await page.waitForFunction(async () => (await (await caches.open("plumilla-1")).keys()).filter((r) => /mermaid|katex|codemirror|purify|marked/.test(r.url)).length >= 12, { timeout: 20000, polling: 300 });
     await page.setOfflineMode(true);
     const worker = await browser.waitForTarget((t) => t.type() === "service_worker" && t.browserContext() === context);
     const cdp = await worker.createCDPSession();

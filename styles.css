@@ -1,4 +1,4 @@
-/* Tinta
+/* Plumilla
    Layout idea: one quiet chrome bar over a sheet of cool paper. The page is set in a
    reading serif, the source in a typewriter mono, and a single ink blue marks
    everything the reader can act on. */
@@ -25,7 +25,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-tinta]) {
+  :root:not([data-theme="light"]):not([data-plumilla]) {
     --paper: #0f1322;
     --chrome: #161b2e;
     --ink: #e8eaf4;
@@ -44,8 +44,8 @@
   }
 }
 
-:root[data-theme="dark"]:not([data-tinta]),
-:root[data-tinta="dark"] {
+:root[data-theme="dark"]:not([data-plumilla]),
+:root[data-plumilla="dark"] {
   --paper: #0f1322;
   --chrome: #161b2e;
   --ink: #e8eaf4;
@@ -276,18 +276,18 @@ svg .thick { stroke-width: 2.4; }
 .CodeMirror-selected, .CodeMirror-focused .CodeMirror-selected { background: var(--accent-wash); }
 .CodeMirror-line::selection, .CodeMirror-line > span::selection, .CodeMirror-line > span > span::selection { background: var(--accent-wash); }
 .CodeMirror pre.CodeMirror-placeholder { color: var(--ink-soft); }
-.cm-s-tinta .cm-header { font-weight: 600; }
-.cm-s-tinta .cm-formatting { color: color-mix(in srgb, var(--ink-soft) 62%, var(--paper)); font-weight: 400; }
-.cm-s-tinta .cm-formatting-header, .cm-s-tinta .cm-formatting-list, .cm-s-tinta .cm-formatting-task { color: var(--accent); }
-.cm-s-tinta .cm-strong { font-weight: 600; }
-.cm-s-tinta .cm-em { font-style: italic; }
-.cm-s-tinta .cm-strikethrough { text-decoration: line-through; }
-.cm-s-tinta .cm-link { color: var(--accent); }
-.cm-s-tinta .cm-url { color: var(--ink-soft); }
-.cm-s-tinta .cm-quote { color: var(--ink-soft); font-style: italic; }
-.cm-s-tinta .cm-comment { color: var(--syn-str); }
-.cm-s-tinta .cm-hr { color: var(--ink-soft); }
-.cm-s-tinta .cm-property { color: var(--ink-soft); }
+.cm-s-plumilla .cm-header { font-weight: 600; }
+.cm-s-plumilla .cm-formatting { color: color-mix(in srgb, var(--ink-soft) 62%, var(--paper)); font-weight: 400; }
+.cm-s-plumilla .cm-formatting-header, .cm-s-plumilla .cm-formatting-list, .cm-s-plumilla .cm-formatting-task { color: var(--accent); }
+.cm-s-plumilla .cm-strong { font-weight: 600; }
+.cm-s-plumilla .cm-em { font-style: italic; }
+.cm-s-plumilla .cm-strikethrough { text-decoration: line-through; }
+.cm-s-plumilla .cm-link { color: var(--accent); }
+.cm-s-plumilla .cm-url { color: var(--ink-soft); }
+.cm-s-plumilla .cm-quote { color: var(--ink-soft); font-style: italic; }
+.cm-s-plumilla .cm-comment { color: var(--syn-str); }
+.cm-s-plumilla .cm-hr { color: var(--ink-soft); }
+.cm-s-plumilla .cm-property { color: var(--ink-soft); }
 
 #pane-read { overflow: auto; container-type: inline-size; }
 .progress { position: sticky; top: 0; z-index: 2; height: 2px; }

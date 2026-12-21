@@ -1,7 +1,7 @@
-/* Keeps Tinta working offline. Tinta's own files come from the network first, so a new version shows
+/* Keeps Plumilla working offline. Plumilla's own files come from the network first, so a new version shows
    at once; the libraries and fonts sit at addresses that never change, so the kept copy is used. */
 
-const CACHE = "tinta-1";
+const CACHE = "plumilla-1";
 const OWN = ["./", "app.js", "styles.css", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 const LIBRARIES = ["https://cdnjs.cloudflare.com", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 
@@ -23,7 +23,7 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-  const old = (names) => names.filter((n) => n.startsWith("tinta-") && n !== CACHE);
+  const old = (names) => names.filter((n) => n.startsWith("plumilla-") && n !== CACHE);
   e.waitUntil(caches.keys().then((names) => Promise.all(old(names).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
 });
 
